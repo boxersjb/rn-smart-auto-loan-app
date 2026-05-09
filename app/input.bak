@@ -1,0 +1,199 @@
+import React, { useState } from 'react'; // 1. นำเข้า useState
+import { StyleSheet, Text, View, Image, ScrollView, TextInput, TouchableOpacity, Alert } from 'react-native';
+
+export default function Input() {
+    // --- 2. สร้าง State สำหรับเก็บข้อมูล ---
+    const [carPrice, setCarPrice] = useState('');
+    const [downPercent, setDownPercent] = useState(25); // ค่าเริ่มต้นตาม UI ที่คุณทำ Active ไว้
+    const [period, setPeriod] = useState(48);           // ค่าเริ่มต้นตาม UI ที่คุณทำ Active ไว้
+    const [interest, setInterest] = useState('');
+
+    // --- 3. ฟังก์ชันคำนวณ ---
+    const calculateLeasing = () => {
+        const price = parseFloat(carPrice);
+        const rate = parseFloat(interest);
+
+        if (!price || !rate) {
+            Alert.alert("แจ้งเตือน", "กรุณากรอกราคารถและดอกเบี้ยให้ครบถ้วน");
+            return;
+        }
+
+        const downAmount = (price * downPercent) / 100;
+        const financeAmount = price - downAmount;
+        const totalInterest = (financeAmount * (rate / 100) * (period / 12));
+        const monthlyPayment = (financeAmount + totalInterest) / period;
+
+        Alert.alert(
+            "ผลการคำนวณ",
+            `เงินดาวน์: ${downAmount.toLocaleString()} บาท\n` +
+            `ยอดจัดไฟแนนซ์: ${financeAmount.toLocaleString()} บาท\n` +
+            `ค่างวดต่อเดือน: ${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท`
+        );
+    };
+
+    return (
+        <ScrollView contentContainerStyle={styles.container}>
+            <Image style={styles.imglogo} source={require('../assets/images/car.png')} />
+            
+            <View style={{ width: "100%", backgroundColor: "#ffffff", top: -50, borderRadius: 50, alignItems: "center" }}>
+                <View style={styles.subContainer}>
+                    <Text style={styles.txtHeader}>คำนวณค่างวดรถ</Text>
+
+                    {/* ราคารถ */}
+                    <View style={styles.inputContainer}>
+                        <Text style={styles.txtSub}>ราคารถ(บาท)</Text>
+                        <TextInput 
+                            style={styles.txtinput} 
+                            placeholder="กรอกราคารถ" 
+                            keyboardType="numeric"
+                            value={carPrice}
+                            onChangeText={setCarPrice}
+                        />
+                    </View>
+
+                    {/* เลือกเงินดาวน์ */}
+                    <View style={styles.inputContainer}>
+                        <Text style={styles.txtSub}>เลือกเงินดาวน์ (%)</Text>
+                        <View style={styles.chipGroup}>
+                            {[5, 10, 15, 20, 25].map((val) => (
+                                <TouchableOpacity 
+                                    key={val}
+                                    style={[styles.chip, downPercent === val && styles.chipActive]}
+                                    onPress={() => setDownPercent(val)}
+                                >
+                                    <Text style={[styles.chipText, downPercent === val && styles.chipTextActive]}>
+                                        {val}%
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    </View>
+
+                    {/* ระยะเวลาผ่อน */}
+                    <View style={styles.inputContainer}>
+                        <Text style={styles.txtSub}>ระยะเวลาผ่อน (งวด)</Text>
+                        <View style={styles.chipGroup}>
+                            {[24, 36, 48, 60, 72].map((val) => (
+                                <TouchableOpacity 
+                                    key={val}
+                                    style={[styles.chip, period === val && styles.chipActive]}
+                                    onPress={() => setPeriod(val)}
+                                >
+                                    <Text style={[styles.chipText, period === val && styles.chipTextActive]}>
+                                        {val}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    </View>
+
+                    {/* ดอกเบี้ย */}
+                    <View style={styles.inputContainer}>
+                        <Text style={styles.txtSub}>ดอกเบี้ย (%ต่อปี)</Text>
+                        <TextInput 
+                            style={styles.txtinput} 
+                            placeholder="เช่น 2.5" 
+                            keyboardType="numeric"
+                            value={interest}
+                            onChangeText={setInterest}
+                        />
+                    </View>
+
+                    {/* ปุ่มคำนวณ */}
+                    <TouchableOpacity 
+                        style={styles.btnCalculate}
+                        onPress={calculateLeasing}
+                    >
+                        <Text style={styles.txtCalculate}>คำนวณ</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </ScrollView>
+    );
+}
+
+const styles = StyleSheet.create({
+    btnCalculate: {
+        backgroundColor: '#1C273C',
+        paddingVertical: 15,
+        borderRadius: 10,
+        marginTop: 30,
+        alignItems: 'center',
+    },
+    txtCalculate: {
+        color: '#FFFFFF',
+        fontFamily: 'Kanit_700Bold',
+        fontSize: 30,
+    },
+    imglogo: {
+        width: "100%",
+        height: 450,
+        marginBottom: 20,
+        borderRadius: 20,
+    },
+    container: {
+        backgroundColor: "#ebebeb",
+    },
+    subContainer: {
+        flex: 1,
+        padding: 20,
+        width: "90%",
+    },
+    txtHeader: {
+        marginTop: 20,
+        fontSize: 40,
+        // fontWeight: "bold",
+        color: "#ff0000",
+        fontFamily: "Kanit_700Bold",
+    },
+    txtSub: {
+        fontSize: 30,
+        color: "#5f5e5e",
+        fontFamily: "Kanit_700Bold",
+    },
+    inputContainer: {
+        marginTop: 30,
+    },
+    txtinput: {
+        backgroundColor: "white",
+        paddingHorizontal: 20,
+        borderRadius: 10,
+        marginTop: 15,
+        borderWidth: 1,
+        borderColor: '#d4d4d4',
+        // height: 30,
+        fontSize: 30,
+        fontFamily: 'Kanit_400Regular',
+    },
+    chipGroup: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 15,
+        marginTop: 15,
+    },
+    chip: {
+        backgroundColor: '#F0F3F8',
+        paddingVertical: 15,
+        paddingHorizontal: 30,
+        borderRadius: 50,
+        minWidth: 60,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'transparent',
+    },
+    chipActive: {
+        backgroundColor: '#1C273C',
+        borderColor: '#1C273C',
+    },
+    chipText: {
+        color: '#5F6D7E',
+        fontWeight: '500',
+        fontFamily: 'Kanit_400Regular',
+        fontSize: 30,
+    },
+    chipTextActive: {
+        color: '#FFFFFF',
+        fontFamily: 'Kanit_700Bold',
+        fontSize: 30,
+    },
+})
